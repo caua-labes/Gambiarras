@@ -1,0 +1,209 @@
+sectorUpper="HCMNPC"
+sectorLower="hcmnpc"
+
+notCommitFiles="\
+arquivo1.txt
+"
+
+function restoreFilesToNotCommit() {
+  for fileName in $notCommitFiles; do
+    fileWay=$(find . -type f -name "$fileName" | head -n 1)
+    [ -n "$fileWay" ] && git restore "$fileWay"
+  done
+}
+
+function getBranch() {
+    sector=$(git rev-parse --abbrev-ref HEAD)
+    code=$(echo "$sector" | grep -o '[0-9]\+')
+    echo "$code"
+}
+ 
+function source(){
+	mvn clean install && mvn clean generate-sources && cd java && mvn compile && cd ..
+}
+
+function npm(){
+	npm install && npm run start
+}
+
+function formatBranchWithCode() {
+    local branch_code="$1"
+    if [[ "$branch_code" =~ ^[0-9]+$ ]]; then
+        echo "#$sectorUpper-$branch_code $1"
+    else
+        echo "Invalid code"
+    fi
+}
+
+function add(){
+	restoreFilesToNotCommit
+	git add .
+}
+
+function commit(){
+    if [ -z "$*" ]; then
+        echo "Empty commit message"
+        return 1
+    fi
+	git status
+    echo "Commit: $*"
+    read -p "Confirm commit? (s/n): " confirm
+    if [[ "$confirm" == "s" ]]; then
+		add
+		git commit -m "$*"
+    else
+        echo "Commit cancel"
+    fi
+}
+function checkout(){
+    if git show-ref --verify --quiet "refs/heads/$1"; then
+        git checkout "$1"
+    else
+        git checkout -b "$1"
+    fi
+}
+function pull() {
+    if [ "$1" = "d" ]; then
+        echo "Pull from: develop"
+        read -p "Confirm pull? (s/n): " confirm
+        if [[ "$confirm" == "s" ]]; then
+            git pull origin "develop"
+        else
+            echo "Pull cancel"
+        fi
+    else
+        branchBug="bugfix/$sectorLower-$1"
+        branchFeature="feature/$sectorLower-$1"
+        if git show-ref --verify --quiet "refs/heads/$branchBug"; then
+            echo "Pull from: $branchBug"
+            read -p "Confirm pull? (s/n): " confirm
+            if [[ "$confirm" == "s" ]]; then
+                git pull origin "$branchBug"
+            else
+                echo "Pull cancel"
+            fi
+        elif git show-ref --verify --quiet "refs/heads/$branchFeature"; then
+            echo "Pull from: $branchFeature"
+            read -p "Confirm pull? (s/n): " confirm
+            if [[ "$confirm" == "s" ]]; then
+                git pull origin "$branchFeature"
+            else
+                echo "Pull cancel"
+            fi
+        else
+            echo "Branch not found: $branchBug or $branchFeature"
+        fi
+    fi
+}
+function push(){
+    echo "Push to: $1"
+    read -p "Confirm push? (s/n): " confirm
+    if [[ "$confirm" == "s" ]]; then
+        git push origin "$1"
+    else
+        echo "Push cancel"
+    fi
+}
+
+function commmitFix(){
+	git status
+	read -p "Confirm adjusts? (s/n): " confirm
+    if [[ "$confirm" == "s" ]]; then
+		add
+		echo "Wanna edit the commit message? (s/n)"
+		read -r resposta
+		if [ "$resposta" = "s" ] || [ "$resposta" = "S" ]; then
+		  git commit --amend
+		else
+		  git commit --amend --no-edit
+		fi  
+		if [ $? -eq 0 ]; then
+	echo "Commit successfully!"
+	else
+	  echo "Error in commit"
+	  exit 1
+	fi
+    else
+        echo "Amend cancel"
+    fi
+}
+
+gt() {
+    # commit
+    if [ "$1" = "c" ]; then
+        shift
+        if [ "$1" == "chlog" ]; then 
+            branch_code=$(getBranch)
+            commit "#$sectorUpper-$branch_code Update changelog"
+		elif [ "$1" == "fix" ]; then
+            
+			
+        else
+            branch_code=$(getBranch)
+            commit "#$sectorUpper-$branch_code $*"
+        fi
+    # pull
+    elif [ "$1" = "pl" ]; then
+        shift
+        if [ "$*" = "d" ]; then
+            pull "d"
+        elif [[ "$*" =~ ^[0-9]+$ ]]; then
+            pull "$*"
+        else
+            pull "$(getBranch)"
+        fi
+    # checkout
+    elif [ "$1" = "ck" ]; then
+        shift
+        if [ "$1" = "d" ]; then
+            checkout "develop"
+        elif [ -z "$2" ]; then
+            echo "Code not found"
+            return 1
+        else 
+            case "$2" in
+            ''|*[!0-9]*)
+                echo "Invalid code"
+                return 1
+                ;;
+            *)
+                if [[ "$1" = "f" ]]; then
+                    branch="feature/$sectorLower-$2"
+                else
+                    branch="bugfix/$sectorLower-$2"
+                fi          
+                echo "Branch: $branch"
+                read -p "Confirm checkout? (s/n): " confirm
+                if [[ "$confirm" = "s" ]]; then
+                    checkout "$branch"
+                else
+                    echo "Checkout cancel"
+                fi		
+                return 0
+                ;;
+            esac
+        fi
+    # push
+    elif [ "$1" = "ps" ]; then
+        current_branch=$(git rev-parse --abbrev-ref HEAD)
+        push "$current_branch"
+	# mvn generate-sources
+	elif [ "$1" = "mgs" ]; then
+        source 
+	# npm install
+	elif [ "$1" = "npm" ]; then
+        npm
+    else
+        echo "Comandos disponíveis:"
+        echo "  gt c [mensagem]     - Commit com mensagem"
+        echo "  gt c chlog          - Commit de changelog"
+		echo "  gt c fix            - Commit de conserto" 
+        echo "  gt pl [código|d]    - Pull (d=develop, código=branch específica, sem valor=branch atual)"
+        echo "  gt ck f [código]    - Checkout feature branch"
+        echo "  gt ck b [código]    - Checkout bugfix branch"
+        echo "  gt ck d             - Checkout develop"
+        echo "  gt ps               - Push para branch atual"
+		echo "  gt mgs              - Executa os comandos maven "
+		echo "  gt npm              - Executa os comandos node"
+	fi
+}

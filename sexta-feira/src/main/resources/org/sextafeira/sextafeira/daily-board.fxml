@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.HBox?>
+<VBox alignment="CENTER" spacing="20.0" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="org.sextafeira.sextafeira.controller.GetDailyBoardController"
+      stylesheets="@style.css">
+    <padding>
+        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
+    </padding>
+    <VBox fx:id="credentialForm" styleClass="credentialForm">
+        <Label text="Formulário de credenciais" styleClass="titulo"/>
+        <VBox spacing="5">
+            <Label text="Username:" styleClass="label-campo"/>
+            <TextField fx:id="usernameField" promptText="Digite seu nome de usuário" styleClass="input" VBox.vgrow="ALWAYS"/>
+        </VBox>
+        <VBox spacing="5">
+            <Label text="Senha:" styleClass="label-campo"/>
+            <PasswordField fx:id="passwordField" promptText="Digite sua senha" styleClass="input" VBox.vgrow="ALWAYS"/>
+        </VBox>
+        <Button text="Renderizar board" onAction="#searchIssuesFromJira"/>
+    </VBox>
+    <VBox styleClass="search-container">
+        <HBox styleClass="search-input-container">
+            <TextField promptText="Digite o codigo da chave da tarefa!" fx:id="searchField" styleClass="search-field" HBox.hgrow="ALWAYS" />
+            <Button text="Search" onAction="#searchIssueByCode" styleClass="search-button" />
+        </HBox>
+        <ScrollPane fitToWidth="true" styleClass="scroll-pane">
+            <VBox fx:id="cardContainer" spacing="10" styleClass="card-container" />
+        </ScrollPane>
+    </VBox>
+    <VBox styleClass="script-container">
+        <Button text="Gerar scripts" onAction="#generateScript" styleClass="script-button" />
+        <HBox styleClass="textarea-container">
+            <TextArea fx:id="dailyChatScript" styleClass="script-textarea" HBox.hgrow="ALWAYS" />
+            <TextArea fx:id="dailyScriptIssueNotIn" styleClass="script-textarea" HBox.hgrow="ALWAYS" />
+            <TextArea fx:id="dailyScriptIssueIn" styleClass="script-textarea" HBox.hgrow="ALWAYS" />
+        </HBox>
+    </VBox>
+</VBox>

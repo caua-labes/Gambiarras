@@ -1,0 +1,37 @@
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.collections.FXCollections?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import java.lang.String?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.layout.Region?>
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="org.sextafeira.sextafeira.controller.JiraIssueCardController"
+      styleClass="daily-card" spacing="10">
+    <Label fx:id="keyLabel" styleClass="card-key-label" />
+    <Label fx:id="summaryLabel" styleClass="card-summary-label" wrapText="true" />
+    <HBox styleClass="assignee-status-container" spacing="5">
+        <Label fx:id="assigneeLabel" styleClass="card-assignee-label" />
+        <Region styleClass="spacer" HBox.hgrow="ALWAYS" />
+        <Label fx:id="statusLabel" styleClass="card-status-label" />
+    </HBox>
+    <ComboBox fx:id="dailyStatus" styleClass="card-combobox" promptText="Selecione uma opção">
+        <items>
+            <FXCollections fx:factory="observableArrayList">
+                <String fx:value="Enviar para CR" />
+                <String fx:value="Finalizar" />
+                <String fx:value="Avaliar e Planejar" />
+                <String fx:value="Enviar para Ready to Deploy" />
+                <String fx:value="Enviar pra Review" />
+            </FXCollections>
+        </items>
+    </ComboBox>
+    <HBox styleClass="size-control-container" spacing="5">
+    <TextField fx:id="details" styleClass="card-details" promptText="Digite o complemento" />
+    <Button text="-" onAction="#lessOne" styleClass="size-button" />
+    <Label fx:id="sizeOfChanges" styleClass="card-size-label" />
+    <Button text="+" onAction="#plusOne" styleClass="size-button" />
+    </HBox>
+</VBox>
